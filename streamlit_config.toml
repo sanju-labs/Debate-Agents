@@ -1,0 +1,7 @@
+# Move this file to .streamlit/config.toml in your project root
+[theme]
+primaryColor = "#c9a84c"
+backgroundColor = "#080b0f"
+secondaryBackgroundColor = "#10141a"
+textColor = "#d4d4d4"
+font = "serif"
