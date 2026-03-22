@@ -78,11 +78,11 @@ def rubric_display(ron_scores, harry_scores, ron_w, harry_w, round_winner):
 
 # ── API key ───────────────────────────────────────────────────────────
 def get_api_key():
-    if hasattr(st, "secrets") and "OPENAI_API_KEY" in st.secrets:
-        return st.secrets["OPENAI_API_KEY"]
-    env_key = os.getenv("OPENAI_API_KEY")
-    if env_key: return env_key
-    return st.session_state.get("sidebar_key") or None
+    try:
+        return st.secrets["OPENAI_API_KEY"]       # Streamlit Cloud
+    except (KeyError, FileNotFoundError):
+        pass
+    return os.getenv("OPENAI_API_KEY") or None    # .env local
 
 
 # ── Session state ─────────────────────────────────────────────────────
@@ -99,8 +99,6 @@ for k, v in DEFAULTS.items():
 # ── Sidebar ───────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("### ⚖️ Court Settings")
-    sk = st.text_input("OpenAI API Key", type="password", placeholder="sk-...", key="sidebar_key_input")
-    if sk: st.session_state["sidebar_key"] = sk
 
     depth_map = {"Quick (1 round)": 1, "Standard (2 rounds)": 2, "Deep Court (3 rounds)": 3}
     chosen = st.radio("Debate Depth", list(depth_map.keys()), index=1)
@@ -133,7 +131,7 @@ if st.session_state["phase"] == "setup":
         if st.button("⚖️ Open Court", use_container_width=True, type="primary") and topic.strip():
             api_key = get_api_key()
             if not api_key:
-                st.error("Please provide an OpenAI API key in the sidebar.")
+                st.error("API key not found. Add `OPENAI_API_KEY=sk-...` to your `.env` file (local) or Streamlit secrets (cloud).")
             else:
                 st.session_state["topic"] = topic.strip()
                 st.session_state["domain"] = detect_domain(topic)
@@ -169,7 +167,7 @@ elif st.session_state["phase"] == "clarify":
 # ── DEBATE ────────────────────────────────────────────────────────────
 elif st.session_state["phase"] == "debate":
     api_key = get_api_key()
-    if not api_key: st.error("API key missing."); st.stop()
+    if not api_key: st.error("API key not found. Check your `.env` file."); st.stop()
 
     client = OpenAI(api_key=api_key)
     topic = st.session_state["focused_topic"]

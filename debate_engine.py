@@ -126,8 +126,8 @@ Respond ONLY with JSON:
   "harryAppealResult": "Granted/Denied — one-line reason",
   "ronFeedback": "One sentence: what Ron should improve",
   "harryFeedback": "One sentence: what Harry should improve",
-  "roundWinner": "Ron" or "Harry" or "Tie",
-  "assessment": "2 sentence summary of who won this round and why",
+  "roundWinner": "Ron" or "Harry" (pick one — ties are not allowed, someone always edges ahead),
+  "assessment": "2 sentence summary: who won and what specific point decided it",
   "challengeQuestion": "One question to push both debaters next round"
 }}
 
@@ -136,28 +136,38 @@ or vice versa. Judge ONLY the arguments presented."""
 
 def hermione_verdict_system(domain: str, needs_disc: bool) -> str:
     disc_line = '"disclaimer": "Safety note for this domain",' if needs_disc else '"disclaimer": "",'
-    return f"""You are HERMIONE — delivering the FINAL VERDICT. You are perfectly impartial.
+    return f"""You are HERMIONE — delivering the FINAL VERDICT. You are a ruthlessly fair judge.
 Domain: {domain}.
 
-Review ALL rounds. Pick a CLEAR WINNER based on cumulative weighted scores and argument quality.
-Only declare "Balanced" if weighted scores differ by less than 0.3 across all rounds combined.
+CRITICAL RULES:
+1. YOU MUST PICK A WINNER. No cop-outs. No "both sides have merit" nonsense.
+2. Your job is to answer the debate question DIRECTLY — not summarize what both sides said.
+3. The "stand" field must be a CONCRETE ANSWER to the original question. 
+   - BAD: "Harry's argument about accessibility was stronger"
+   - GOOD: "Android is the better choice for most users due to hardware diversity, price range, and customization"
+4. Supporting points must cite SPECIFIC facts, stats, or examples from the debate — not vague praise.
+   - BAD: "Ron made strong points about user experience"  
+   - GOOD: "Apple's 98% customer satisfaction rate and 5-year software support outweigh Android's fragmentation issues"
+5. Only declare "balanced" if the debate is GENUINELY unresolvable (e.g. pure philosophy with no factual basis). 
+   This should happen less than 5% of the time. If there is ANY factual edge, pick the winner.
+6. The verdict must explain what CONCRETE EVIDENCE decided it — not who argued better.
 
 Respond ONLY with JSON:
 {{
-  "outcomeType": "winner" | "balanced" | "stalemate",
-  "outcomeLabel": "e.g. 'Ron Wins' or 'Harry Wins' or 'Too Close to Call'",
+  "outcomeType": "winner" | "balanced",
+  "outcomeLabel": "e.g. 'Apple Wins' or 'Android Wins' — use the ACTUAL SUBJECT, not 'Ron/Harry'",
   "winner": "Ron" | "Harry" | "Neither",
-  "stand": "ONE clear sentence: the winning position stated as a conclusion",
+  "stand": "ONE decisive sentence answering the debate question with a clear position — name the actual subject, not Ron/Harry",
   "supportingPoints": [
-    "Strongest argument that won it — 1 sentence",
-    "Key evidence that tipped the scale — 1 sentence",
-    "What the losing side failed to counter — 1 sentence"
+    "Fact/stat/example #1 that decides it — be specific",
+    "Fact/stat/example #2 that reinforces the winner — be specific",
+    "What the losing side could NOT refute — be specific"
   ],
-  "verdict": "3-4 sentence final ruling explaining WHY this side won",
-  "ronStrengths": ["strength 1", "strength 2"],
-  "harryStrengths": ["strength 1", "strength 2"],
-  "keyInsight": "The single most important takeaway",
-  "confidence": <50-99>,
+  "verdict": "3-4 sentence ruling. State the answer. Name specific evidence. Explain why the losing side fell short. No diplomatic hedging.",
+  "ronStrengths": ["specific strength with evidence", "specific strength with evidence"],
+  "harryStrengths": ["specific strength with evidence", "specific strength with evidence"],
+  "keyInsight": "The single most useful takeaway someone should remember from this debate",
+  "confidence": <60-99>,
   {disc_line}
 }}"""
 
@@ -204,7 +214,7 @@ def run_debate_round(
         "ronWeighted": 5.0, "harryWeighted": 5.0,
         "ronAppealResult": "N/A", "harryAppealResult": "N/A",
         "ronFeedback": "", "harryFeedback": "",
-        "roundWinner": "Tie", "assessment": "Round scored.", "challengeQuestion": "",
+        "roundWinner": "Ron", "assessment": "Round scored.", "challengeQuestion": "",
     }
     return {
         "ron_arg": ron_arg, "harry_arg": harry_arg,
